@@ -15,6 +15,7 @@ dotfiles/
 │   ├── env.local.zsh       #   ローカル環境変数 (git管理外)
 │   ├── path.zsh            #   PATH設定
 │   ├── aliases.zsh         #   エイリアス
+│   ├── functions.zsh       #   シェル関数 (mkaddr 等)
 │   ├── options.zsh         #   Zshオプション
 │   ├── history.zsh         #   ヒストリ設定
 │   ├── completion.zsh      #   補完設定

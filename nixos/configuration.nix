@@ -57,6 +57,19 @@ in
   # 使う場合に必要なため残置 (wezterm は Windows 版 + mux 接続に移行済み)。
   wsl.useWindowsDriver = true;
 
+  # Windows 側の VPN (AI Travel_VPN, MTU 1354) 経由だと、WSL 既定の MTU 1500 では
+  # 大きいパケットが通知なしに捨てられ、git push や HTTPS が無応答になる。
+  # VPN の上限より小さい値に固定する (VPN 未接続でも害はない)。
+  systemd.services.wsl-eth0-mtu = {
+    description = "Lower eth0 MTU below the Windows VPN path MTU";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.iproute2}/bin/ip link set dev eth0 mtu 1300";
+    };
+  };
+
   users.users.yunip = {
     isNormalUser = true;
     extraGroups = [ "wheel" "docker" ];
@@ -85,6 +98,10 @@ in
   virtualisation.docker.enable = true;
 
   time.timeZone = "Asia/Tokyo";
+
+  # ~/.zshrc の LANG=ja_JP.UTF-8 に対応するロケールを用意する
+  # (無いと zsh の行エディタが C ロケールに落ち、日本語ペーストが <e3><83>... 表示になる)
+  i18n.supportedLocales = [ "C.UTF-8/UTF-8" "en_US.UTF-8/UTF-8" "ja_JP.UTF-8/UTF-8" ];
 
   nixpkgs.config.allowUnfree = true;
 
@@ -138,6 +155,7 @@ in
     gnumake
     nodejs
     mermaid-cli # md-render.nvim の mermaid プレビュー用 (npx 版は NixOS で Chromium が動かない)
+    chromium # Playwright MCP / QA ハーネス用。/opt/google/chrome/chrome から参照する
     python3
     google-cloud-sdk
     awscli2
